@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智享热水 · 校园AI热水供应服务系统</title>
+<style>
+  :root{
+    --primary:#0e7c86; --primary-dark:#0a5d64; --accent:#f2994a;
+    --bg:#f4f8f9; --card:#ffffff; --text:#1f2d30; --muted:#668083;
+    --line:#e2ecee; --ok:#27ae60; --warn:#f2994a; --bad:#eb5757;
+    --shadow:0 6px 22px rgba(14,124,134,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:var(--primary);text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* 顶部导航 */
+  header{position:sticky;top:0;z-index:50;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--primary-dark)}
+  .logo .drop{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#37b6bf);display:flex;align-items:center;justify-content:center;color:#fff}
+  .nav ul{display:flex;gap:4px;list-style:none}
+  .nav ul a{padding:8px 14px;border-radius:8px;color:var(--text);font-size:15px}
+  .nav ul a:hover,.nav ul a.active{background:#e6f3f4;color:var(--primary-dark)}
+  .menu-btn{display:none;background:none;border:none;font-size:22px;color:var(--primary-dark)}
+
+  /* 首屏 */
+  .hero{background:linear-gradient(135deg,#0e7c86 0%,#159aa5 55%,#37b6bf 100%);color:#fff;padding:64px 0 72px}
+  .hero h1{font-size:34px;letter-spacing:1px;margin-bottom:14px}
+  .hero p{max-width:620px;font-size:16px;opacity:.92}
+  .hero .tags{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+  .hero .tags span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:6px 14px;border-radius:20px;font-size:13px}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+  .hstat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:18px}
+  .hstat b{font-size:26px;display:block}
+  .hstat small{opacity:.85}
+
+  section{padding:48px 0}
+  .sec-title{font-size:24px;color:var(--primary-dark);margin-bottom:6px}
+  .sec-sub{color:var(--muted);margin-bottom:26px}
+
+  .grid{display:grid;gap:20px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:22px}
+  .card h3{font-size:17px;margin-bottom:10px;color:var(--primary-dark)}
+  .card p{color:var(--muted);font-size:14px}
+
+  .feature{display:flex;gap:14px}
+  .feature .ico{width:44px;height:44px;flex:none;border-radius:12px;background:#e6f3f4;display:flex;align-items:center;justify-content:center;font-size:22px}
+
+  /* 状态卡片 */
+  .bldg{border-top:4px solid var(--ok)}
+  .bldg.off{border-top-color:var(--bad)}
+  .bldg.crowd{border-top-color:var(--warn)}
+  .bldg .row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+  .badge{font-size:12px;padding:3px 10px;border-radius:12px}
+  .badge.ok{background:#e7f6ee;color:var(--ok)}
+  .badge.warn{background:#fdf1e3;color:var(--warn)}
+  .badge.bad{background:#fdeaea;color:var(--bad)}
+  .meter{height:8px;border-radius:6px;background:#eef4f5;overflow:hidden;margin:10px 0}
+  .meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--primary),#37b6bf)}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* 图表 */
+  .chart-box{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:220px;padding-top:10px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .bar .b{width:100%;max-width:34px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#37b6bf,var(--primary))}
+  .bar small{font-size:12px;color:var(--muted)}
+
+  /* 客服 */
+  .chat{display:grid;grid-template-columns:1fr 320px;gap:20px}
+  .chat-window{background:var(--card);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:420px}
+  .chat-msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .msg{max-width:78%;padding:11px 14px;border-radius:14px;font-size:14px}
+  .msg.ai{background:#eef6f7;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+  .chat-input input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:14px;outline:none}
+  .chat-input input:focus{border-color:var(--primary)}
+  .chat-input button{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:0 20px;cursor:pointer;font-size:15px}
+  .quick{display:flex;flex-direction:column;gap:10px}
+  .quick button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;text-align:left;font-size:14px;cursor:pointer;color:var(--text)}
+  .quick button:hover{border-color:var(--primary);background:#f2fafb}
+
+  /* 表单 */
+  form .field{margin-bottom:16px}
+  label{font-size:14px;color:var(--text);display:block;margin-bottom:6px}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;outline:none;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+  .btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:15px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--primary-dark);font-weight:600}
+
+  footer{background:var(--primary-dark);color:#dbecee;padding:30px 0;margin-top:30px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:13px}
+
+  @media(max-width:900px){
+    .g4{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:1fr 1fr}
+    .hero-stats{grid-template-columns:repeat(2,1fr)} .chart-box,.chat{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .nav ul{position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;padding:12px;box-shadow:0 8px 16px rgba(0,0,0,.1);display:none}
+    .nav ul.open{display:flex}
+    .menu-btn{display:block}
+    .g4,.g3{grid-template-columns:1fr}
+    .hero h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="drop">💧</span> 智享热水</div>
+    <button class="menu-btn" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <ul id="menu">
+      <li><a href="#home" class="active">首页</a></li>
+      <li><a href="#monitor">楼栋监测</a></li>
+      <li><a href="#data">用水分析</a></li>
+      <li><a href="#assistant">AI助手</a></li>
+      <li><a href="#repair">报修服务</a></li>
+    </ul>
+  </div>
+</header>
+
+<!-- 首屏 -->
+<section class="hero" id="home">
+  <div class="wrap">
+    <h1>校园 AI 热水供应智能服务系统</h1>
+    <p>面向在校师生，整合热水供应状态监测、AI 智能调度、用水数据分析与在线报修，帮助大家合理安排洗浴时间、减少排队等待与能源浪费。</p>
+    <div class="tags">
+      <span>AI 智能调度</span><span>实时状态监测</span><span>用水数据分析</span><span>在线报修</span><span>节水建议</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b>12</b><small>在供水楼栋</small></div>
+      <div class="hstat"><b>46.2℃</b><small>当前平均水温</small></div>
+      <div class="hstat"><b>87%</b><small>设备在线率</small></div>
+      <div class="hstat"><b>18%</b><small>本月节水率</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 功能概览 -->
+<section>
+  <div class="wrap">
+    <h2 class="sec-title">核心功能</h2>
+    <p class="sec-sub">围绕校园热水使用全流程，提供从查询、咨询到报修的一体化服务。</p>
+    <div class="grid g4">
+      <div class="card feature"><div class="ico">📡</div><div><h3>实时状态监测</h3><p>采集各楼栋水温、水压、设备运行与拥挤程度，可视化展示。</p></div></div>
+      <div class="card feature"><div class="ico">🤖</div><div><h3>AI 智能助手</h3><p>基于规则与提示词匹配，解答供水时间、水温、节水与报修问题。</p></div></div>
+      <div class="card feature"><div class="ico">📊</div><div><h3>用水数据分析</h3><p>统计各时段用水量与高峰规律，辅助错峰洗浴与节能调度。</p></div></div>
+      <div class="card feature"><div class="ico">🛠️</div><div><h3>在线报修</h3><p>提交故障类型、楼栋与描述，生成报修工单并跟踪处理进度。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 楼栋监测 -->
+<section id="monitor" style="background:#fff">
+  <div class="wrap">
+    <h2 class="sec-title">楼栋热水状态监测</h2>
+    <p class="sec-sub">绿色为供应正常，橙色为拥挤偏高，红色为暂停供水。数据为演示样例。</p>
+    <div class="grid g3" id="bldgList"></div>
+  </div>
+</section>
+
+<!-- 数据分析 -->
+<section id="data">
+  <div class="wrap">
+    <h2 class="sec-title">用水数据分析与节水建议</h2>
+    <p class="sec-sub">按日统计用水量（示意），识别高峰时段，给出错峰与节水建议。</p>
+    <div class="chart-box">
+      <div class="card">
+        <h3>近 7 日用水量（吨）</h3>
+        <div class="bars" id="weekBars"></div>
+      </div>
+      <div class="card">
+        <h3>高峰时段分布（示意）</h3>
+        <table>
+          <thead><tr><th>时段</th><th>拥挤度</th><th>建议</th></tr></thead>
+          <tbody>
+            <tr><td>06:30–08:00</td><td>中等</td><td>可正常使用</td></tr>
+            <tr><td>12:00–13:30</td><td>较低</td><td>推荐错峰使用</td></tr>
+            <tr><td>18:30–21:30</td><td>很高</td><td>建议延后至 21:30 后</td></tr>
+            <tr><td>22:00–23:00</td><td>中等</td><td>注意供热水截止时间</td></tr>
+          </tbody>
+        </table>
+        <div class="small" style="margin-top:14px">💡 系统提示：晚间 18:30–21:30 为洗浴高峰，建议避开排队集中时段；缩短单次洗浴时长、随用随关龙头，可有效降低人均用水量。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI 助手 -->
+<section id="assistant" style="background:#fff">
+  <div class="wrap">
+    <h2 class="sec-title">AI 热水服务助手</h2>
+    <p class="sec-sub">点击下方常见问题，或输入你的问题，助手基于预设知识库进行解答。</p>
+    <div class="chat">
+      <div class="chat-window">
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="msg ai">你好，我是校园热水服务助手，可以咨询供水时间、水温、排队情况、节水方法与报修流程。</div>
+        </div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="请输入问题，例如：几点有热水？" onkeydown="if(event.key==='Enter')sendMsg()">
+          <button onclick="sendMsg()">发送</button>
+        </div>
+      </div>
+      <div class="quick">
+        <button onclick="askQuick('今天什么时候供应热水？')">今天什么时候供应热水？</button>
+        <button onclick="askQuick('哪个宿舍楼现在人少？')">哪个宿舍楼现在人少？</button>
+        <button onclick="askQuick('水不热怎么办？')">水不热怎么办？</button>
+        <button onclick="askQuick('如何节约用水？')">如何节约用水？</button>
+        <button onclick="askQuick('怎么提交报修？')">怎么提交报修？</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 报修 -->
+<section id="repair">
+  <div class="wrap">
+    <h2 class="sec-title">在线报修</h2>
+    <p class="sec-sub">填写故障信息后提交，系统将生成演示工单，供后勤维修人员跟进。</p>
+    <div class="grid g2">
+      <div class="card">
+        <form id="repairForm">
+          <div class="field"><label>宿舍楼栋</label><select id="rBldg"><option>1 号宿舍楼</option><option>2 号宿舍楼</option><option>3 号宿舍楼</option><option>4 号宿舍楼</option></select></div>
+          <div class="field"><label>故障类型</label><select id="rType"><option>水不热 / 水温低</option><option>不出水 / 水压小</option><option>漏水 / 管道故障</option><option>刷卡 / 计费异常</option><option>其他问题</option></select></div>
+          <div class="field"><label>联系电话（选填）</label><input id="rPhone" placeholder="便于维修人员联系你"></div>
+          <div class="field"><label>问题描述</label><textarea id="rDesc" rows="4" placeholder="请描述故障现象、所在楼层或水控位置"></textarea></div>
+          <button class="btn" type="submit">提交报修</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>报修处理说明</h3>
+        <p>1. 提交后系统生成工单编号，后勤部门按楼栋与故障类型派单处理。</p>
+        <p style="margin-top:10px">2. 一般水温、水压问题优先安排排查；漏水类问题将尽快上门检修。</p>
+        <p style="margin-top:10px">3. 紧急漏水可同时联系宿舍楼下值班室或后勤服务中心电话。</p>
+        <div id="ticketBox" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>智享热水 · 校园 AI 热水供应智能服务系统（课程设计演示原型）</div>
+    <div>《人工智能导论》课程设计 · 仅供教学演示，数据均为样例</div>
+  </div>
+</footer>
+
+<script>
+/* ===== 楼栋样例数据 ===== */
+const bldgs = [
+  {name:'1 号宿舍楼', temp:48, pressure:'正常', crowd:35, status:'ok',  note:'供水正常，水温稳定'},
+  {name:'2 号宿舍楼', temp:45, pressure:'正常', crowd:72, status:'crowd',note:'当前洗浴人数较多'},
+  {name:'3 号宿舍楼', temp:30, pressure:'偏低', crowd:20, status:'off', note:'设备检修，暂停供水'},
+  {name:'4 号宿舍楼', temp:47, pressure:'正常', crowd:50, status:'ok',  note:'供水正常'},
+  {name:'5 号宿舍楼', temp:46, pressure:'正常', crowd:80, status:'crowd',note:'高峰拥挤，建议错峰'},
+  {name:'6 号宿舍楼', temp:49, pressure:'正常', crowd:28, status:'ok',  note:'人少，推荐使用'}
+];
+const badgeText={ok:['ok','供应正常'],crowd:['warn','拥挤偏高'],off:['bad','暂停供水']};
+function renderBldg(){
+  const box=document.getElementById('bldgList');
+  box.innerHTML=bldgs.map(b=>{
+    const [cls,txt]=badgeText[b.status];
+    return `<div class="card bldg ${b.status}">
+      <div class="row"><h3>${b.name}</h3><span class="badge ${cls}">${txt}</span></div>
+      <div class="row"><span class="small">水温</span><b>${b.temp}℃</b></div>
+      <div class="meter"><i style="width:${b.temp}%"></i></div>
+      <div class="row"><span class="small">拥挤度</span><span>${b.crowd}%</span></div>
+      <p style="margin-top:8px">${b.note}；水压：${b.pressure}</p>
+    </div>`;
+  }).join('');
+}
+
+/* ===== 周用水量柱状图（示意） ===== */
+const week=[
+  {d:'周一',v:62},{d:'周二',v:58},{d:'周三',v:70},{d:'周四',v:65},
+  {d:'周五',v:78},{d:'周六',v:54},{d:'周日',v:60}
+];
+function renderBars(){
+  const max=Math.max(...week.map(x=>x.v));
+  document.getElementById('weekBars').innerHTML=week.map(x=>
+    `<div class="bar"><span class="small">${x.v}</span><div class="b" style="height:${x.v/max*170}px"></div><small>${x.d}</small></div>`
+  ).join('');
+}
+
+/* ===== AI 助手知识库（规则匹配） ===== */
+const KB=[
+  {k:['时间','几点','什么时候','开门','截止','几点有热水'], a:'校园热水一般在 06:30–08:00、12:00–13:30、18:00–23:00 供应，具体以各楼栋公告为准；夜间 23:00 后停止供水。'},
+  {k:['人少','人多','排队','拥挤','哪个楼','楼现在'], a:'当前 6 号宿舍楼人较少、水温稳定；2 号、5 号宿舍楼处于拥挤时段，建议错峰前往。可在“楼栋监测”页面查看实时状态。'},
+  {k:['不热','水温低','水凉','温度'], a:'水不热可能是高峰时段水压偏低或设备调试。可先稍等片刻；若持续不热，请在“在线报修”提交“水不热/水温低”工单，或联系楼下值班室。'},
+  {k:['节水','节约','用水','省水'], a:'节水建议：缩短单次洗浴时间、随用随关龙头、避免长时间空放；晚间避开 18:30–21:30 高峰，既减少排队也降低能耗。'},
+  {k:['报修','维修','故障','漏水','不出水','水压小'], a:'可在“在线报修”页面选择楼栋与故障类型并提交描述，系统会生成工单；如遇紧急漏水，请同时联系宿舍值班室或后勤服务中心。'},
+  {k:['水压','出水','水量'], a:'水压偏低多出现在用水高峰，错峰后通常恢复；若某楼栋持续不出水或水压明显偏小，建议提交报修工单排查管道。'}
+];
+function answer(q){
+  for(const item of KB){
+    if(item.k.some(w=>q.includes(w))) return item.a;
+  }
+  return '抱歉，这个问题我暂时无法准确回答。你可以咨询供水时间、排队情况、水温、节水方法或报修流程；也可联系后勤服务中心获取人工帮助。';
+}
+function addMsg(text,me){
+  const box=document.getElementById('chatMsgs');
+  const div=document.createElement('div');
+  div.className='msg '+(me?'me':'ai');
+  div.textContent=text;
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+function sendMsg(){
+  const inp=document.getElementById('chatInput');
+  const q=inp.value.trim();
+  if(!q) return;
+  addMsg(q,true); inp.value='';
+  setTimeout(()=>addMsg(answer(q),false),350);
+}
+function askQuick(q){ addMsg(q,true); setTimeout(()=>addMsg(answer(q),false),350); }
+
+/* ===== 报修工单 ===== */
+document.getElementById('repairForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const b=document.getElementById('rBldg').value;
+  const t=document.getElementById('rType').value;
+  const id='RW'+Date.now().toString().slice(-8);
+  document.getElementById('ticketBox').innerHTML=
+    `<div class="card" style="box-shadow:none;border:1px solid var(--line)">
+      <h3>工单已提交</h3>
+      <p>工单编号：<b>${id}</b></p>
+      <p>楼栋：${b}　故障：${t}</p>
+      <p class="small" style="margin-top:8px">后勤部门将尽快派单处理，可凭编号跟进进度。</p>
+    </div>`;
+});
+
+renderBldg(); renderBars();
+</script>
+</body>
+</html>
